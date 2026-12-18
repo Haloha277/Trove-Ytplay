@@ -8,6 +8,8 @@
  * ============================================================================
  */
 
+import { Capacitor } from '@capacitor/core';
+
 const LRCLIB_DIRECT_SEARCH = 'https://lrclib.net/api/search';
 
 /** @type {Map<string, any>} */
@@ -166,10 +168,11 @@ const lrclibProvider = {
       return { status: 'unavailable' };
     }
 
-    const localUrl =
+    const apiOrigin =
       typeof window !== 'undefined' && window.location?.origin
-        ? new URL('/api/lyrics', window.location.origin)
+        ? (Capacitor.isNativePlatform() ? 'https://ytplay-psi.vercel.app' : window.location.origin)
         : null;
+    const localUrl = apiOrigin ? new URL('/api/lyrics', apiOrigin) : null;
 
     let payload = null;
 

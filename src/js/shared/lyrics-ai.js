@@ -4,6 +4,10 @@
  * - Song Meaning / Makna Lagu (/api/lyrics/meaning)
  */
 
+import { Capacitor } from '@capacitor/core';
+
+const API_ORIGIN = Capacitor.isNativePlatform() ? 'https://ytplay-psi.vercel.app' : '';
+
 export const LYRIC_LANGUAGES = [
   { code: 'id', label: 'Indonesia', nativeLabel: 'Bahasa Indonesia' },
   { code: 'en', label: 'English', nativeLabel: 'English' },
@@ -87,7 +91,7 @@ export async function translateLyricsLines({
     return translationCache.get(cacheKey);
   }
 
-  const res = await fetch('/api/lyrics/translate', {
+  const res = await fetch(`${API_ORIGIN}/api/lyrics/translate`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({
@@ -134,7 +138,7 @@ export async function fetchSongMeaning({
     return meaningCache.get(cacheKey);
   }
 
-  const res = await fetch('/api/lyrics/meaning', {
+  const res = await fetch(`${API_ORIGIN}/api/lyrics/meaning`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({
