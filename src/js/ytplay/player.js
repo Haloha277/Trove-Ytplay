@@ -10,7 +10,7 @@ import {
   translateLyricsLines,
 } from '../shared/lyrics-ai.js';
 import { applyPaletteToElement, extractArtworkPalette } from './color.js';
-import { fetchLyricsForTrack, findActiveLyricIndex } from './lyrics.js';
+import { buildTimedLinesFromPlain, fetchLyricsForTrack, findActiveLyricIndex } from './lyrics.js';
 import { formatTimeSeconds, normalizeTrack, searchMusic } from './search.js';
 import {
   addTrackToPlaylist,
@@ -1314,7 +1314,7 @@ const initLyricsPrefs = loadLyricsPrefs();
 
 let lyricsSessionState = {
   trackVideoId: '',
-  status: /** @type {'idle' | 'loading' | 'synced' | 'plain' | 'instrumental' | 'unavailable' | 'error'} */ ('idle'),
+  status: /** @type {'idle' | 'loading' | 'synced' | 'estimated' | 'plain' | 'instrumental' | 'unavailable' | 'error'} */ ('idle'),
   lines: /** @type {Array<{ time: number, text: string }>} */ ([]),
   plainLines: /** @type {string[]} */ ([]),
   provider: /** @type {{ name?: string, url?: string } | null} */ (null),
@@ -1357,7 +1357,7 @@ function getYtLyricStateAttr(index, activeIdx) {
 function syncLyricsActiveLine() {
   if (!state.lyricsOpen || !lyricsRefs) return;
   if (lyricsSessionState.viewTab !== 'lyrics') return;
-  if (lyricsSessionState.status !== 'synced' || lyricsSessionState.lines.length === 0) return;
+  if (!['synced', 'estimated'].includes(lyricsSessionState.status) || lyricsSessionState.lines.length === 0) return;
 
   const idx = findActiveLyricIndex(lyricsSessionState.lines, state.currentTime);
   if (idx === lyricsSessionState.activeIdx) return;
@@ -1390,7 +1390,7 @@ function syncLyricsActiveLine() {
 }
 
 function getYtActiveRawLines() {
-  if (lyricsSessionState.status === 'synced' && lyricsSessionState.lines.length > 0) {
+  if (['synced', 'estimated'].includes(lyricsSessionState.status) && lyricsSessionState.lines.length > 0) {
     return lyricsSessionState.lines.map((l) => l.text);
   }
   if (lyricsSessionState.status === 'plain' && lyricsSessionState.plainLines.length > 0) {
@@ -1410,7 +1410,7 @@ function patchYtLyricSubtitles() {
       `${track?.videoId || ''}::${lyricsSessionState.translationLang}::`
     );
 
-  if (lyricsSessionState.status === 'synced' && Array.isArray(lyricsRefs.lineButtons)) {
+  if (['synced', 'estimated'].includes(lyricsSessionState.status) && Array.isArray(lyricsRefs.lineButtons)) {
     lyricsRefs.lineButtons.forEach((btn, idx) => {
       const lineState = getYtLyricStateAttr(idx, lyricsSessionState.activeIdx);
       const existingSub = btn.querySelector('.trove-lyric-sub');
@@ -1650,6 +1650,13 @@ async function loadLyricsForCurrentTrack(bypassCache = false) {
     lyricsSessionState.status = res.status || 'unavailable';
     lyricsSessionState.lines = Array.isArray(res.lines) ? res.lines : [];
     lyricsSessionState.plainLines = Array.isArray(res.plainLines) ? res.plainLines : [];
+    if (res.status === 'plain' && lyricsSessionState.plainLines.length > 0) {
+      lyricsSessionState.lines = buildTimedLinesFromPlain(
+        lyricsSessionState.plainLines,
+        state.duration || track.durationSeconds || 180
+      );
+      if (lyricsSessionState.lines.length > 0) lyricsSessionState.status = 'estimated';
+    }
     lyricsSessionState.provider = res.provider || { name: 'LRCLIB', url: 'https://lrclib.net' };
     lyricsSessionState.errorMessage = res.errorMessage || '';
     lyricsSessionState.activeIdx = -1;
@@ -1754,7 +1761,7 @@ function renderLyricsBody() {
     'hidden',
     !(
       lyricsSessionState.viewTab === 'lyrics' &&
-      lyricsSessionState.status === 'synced' &&
+      ['synced', 'estimated'].includes(lyricsSessionState.status) &&
       lyricsSessionState.userScrolling
     )
   );
@@ -1812,7 +1819,13 @@ function renderLyricsBody() {
     return;
   }
 
-  if (lyricsSessionState.status === 'synced' && lyricsSessionState.lines.length > 0) {
+  if (['synced', 'estimated'].includes(lyricsSessionState.status) && lyricsSessionState.lines.length > 0) {
+    if (lyricsSessionState.status === 'estimated') {
+      const note = document.createElement('p');
+      note.className = 'mb-3 text-xs font-semibold text-amber-200/80';
+      note.textContent = 'Timestamp perkiraan otomatis karena sumber lirik tidak menyediakan timing asli.';
+      bodyEl.appendChild(note);
+    }
     lyricsSessionState.lines.forEach((line, idx) => {
       const lineState = getYtLyricStateAttr(idx, lyricsSessionState.activeIdx);
       const btn = document.createElement('button');
