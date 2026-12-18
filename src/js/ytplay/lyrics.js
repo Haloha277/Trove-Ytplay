@@ -8,8 +8,6 @@
  * ============================================================================
  */
 
-import { Capacitor } from '@capacitor/core';
-
 import { isNativeYtPlay, YTPLAY_WEB_ORIGIN } from './runtime.js';
 
 const LRCLIB_DIRECT_SEARCH = 'https://lrclib.net/api/search';
@@ -172,7 +170,7 @@ const lrclibProvider = {
 
     const apiOrigin =
       typeof window !== 'undefined' && window.location?.origin
-        ? (Capacitor.isNativePlatform() ? 'https://ytplay-psi.vercel.app' : window.location.origin)
+        ? (isNativeYtPlay ? YTPLAY_WEB_ORIGIN : window.location.origin)
         : null;
     const localUrl = apiOrigin ? new URL('/api/lyrics', apiOrigin) : null;
 
