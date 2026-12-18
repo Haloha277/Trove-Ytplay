@@ -1,4 +1,5 @@
 import { sanitizeHttpUrl } from '../api.js';
+import { isNativeYtPlay } from './runtime.js';
 
 export const YTPLAY_API = 'https://ytmusic-api-trove.vercel.app';
 
@@ -165,7 +166,7 @@ export async function searchMusic(query, { signal, timeoutMs = 15000 } = {}) {
 
   const localEndpoint =
     typeof window !== 'undefined' && window.location?.origin
-      ? new URL('/api/ytplay', window.location.origin)
+      ? new URL('/api/ytplay', isNativeYtPlay ? YTPLAY_API : window.location.origin)
       : null;
   if (localEndpoint) {
     localEndpoint.searchParams.set('q', cleanQuery);

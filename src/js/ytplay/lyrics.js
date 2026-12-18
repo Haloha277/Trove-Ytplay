@@ -10,6 +10,8 @@
 
 import { Capacitor } from '@capacitor/core';
 
+import { isNativeYtPlay, YTPLAY_WEB_ORIGIN } from './runtime.js';
+
 const LRCLIB_DIRECT_SEARCH = 'https://lrclib.net/api/search';
 
 /** @type {Map<string, any>} */
