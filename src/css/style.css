@@ -743,6 +743,28 @@
     color 280ms ease;
 }
 
+.ytplay-lyric-time {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 16px;
+  opacity: 0.62;
+  transform: translateY(2px);
+  transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 280ms ease;
+}
+
+.ytplay-lyric-line[data-lyric-state='active'] .ytplay-lyric-time {
+  opacity: 1;
+  color: #1ed760;
+  transform: translateY(0);
+}
+
+.ytplay-lyric-line[data-lyric-state='past'] .ytplay-lyric-time {
+  opacity: 0.38;
+}
+
 .ytplay-lyric-line[data-lyric-state='active'],
 .sp-lyric-line[data-lyric-state='active'] {
   opacity: 1;
