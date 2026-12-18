@@ -1819,8 +1819,15 @@ function renderLyricsBody() {
       btn.type = 'button';
       btn.dataset.lyricState = lineState;
       btn.dataset.active = String(idx === lyricsSessionState.activeIdx);
+      btn.setAttribute('aria-current', idx === lyricsSessionState.activeIdx ? 'true' : 'false');
       btn.className =
         'ytplay-lyric-line text-left w-full py-2 px-1 rounded-xl font-extrabold leading-snug cursor-pointer flex flex-col gap-1';
+
+      const timeLabel = document.createElement('span');
+      timeLabel.className = 'ytplay-lyric-time text-[10px] sm:text-[11px] font-bold tracking-[0.08em] tabular-nums text-white/45';
+      timeLabel.textContent = formatLyricClock(line.time);
+      timeLabel.setAttribute('aria-label', `Timestamp ${formatLyricClock(line.time)}`);
+      btn.appendChild(timeLabel);
 
       const mainSpan = document.createElement('span');
       mainSpan.className = `${sizes.primary} leading-[1.25]`;
