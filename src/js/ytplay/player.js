@@ -1820,7 +1820,6 @@ function renderLyricsBody() {
       btn.dataset.lyricState = lineState;
       btn.dataset.active = String(idx === lyricsSessionState.activeIdx);
       btn.setAttribute('aria-current', idx === lyricsSessionState.activeIdx ? 'true' : 'false');
-      btn.setAttribute('aria-current', idx === lyricsSessionState.activeIdx ? 'true' : 'false');
       btn.className =
         'ytplay-lyric-line text-left w-full py-2 px-1 rounded-xl font-extrabold leading-snug cursor-pointer flex flex-col gap-1';
 
